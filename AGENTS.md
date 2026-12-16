@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Settings sections use the TanStack Router location hash and router links as their single navigation state, so same-page avatar links and browser history stay synchronized.

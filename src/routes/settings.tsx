@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -173,9 +173,9 @@ function PlanLine() {
   return (
     <p className="mt-3 text-sm text-muted-foreground">
       {text} ·{" "}
-      <a href="#suscripcion" className="underline underline-offset-2 hover:text-foreground">
+      <Link to="/settings" hash="suscripcion" className="underline underline-offset-2 hover:text-foreground">
         {t("planLineLink")}
-      </a>
+      </Link>
     </p>
   );
 }
@@ -312,14 +312,7 @@ function SettingsPage() {
 
   // Qué pestaña. El hash manda -- `/settings#cobros` es el enlace que trae a
   // alguien desde Menú -- y si no lo hay, la primera que exista para su rol.
-  const [tab, setTab] = useState<string>(() =>
-    typeof window === "undefined" ? "" : window.location.hash.replace("#", ""),
-  );
-  useEffect(() => {
-    const sync = () => setTab(window.location.hash.replace("#", ""));
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  const tab = useLocation({ select: (location) => location.hash });
 
   if (!ready) return null;
 
@@ -368,16 +361,14 @@ function SettingsPage() {
             la vuelta a Configuración encima. A quien sólo tiene su cuenta (un
             mesero, caja) no se le habla del restaurante. */}
         {(current === "suscripcion" || current === "cuenta") && tabs.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              setTab("restaurante");
-              window.history.replaceState(null, "", "#restaurante");
-            }}
+          <Link
+            to="/settings"
+            hash="restaurante"
+            replace
             className="-ml-1 mb-2 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm text-muted-foreground hover:text-foreground"
           >
             ← {t("settingsTitle")}
-          </button>
+          </Link>
         )}
         <h1 className="text-3xl">
           {current === "cuenta"
@@ -414,18 +405,13 @@ function SettingsPage() {
             className="sticky top-0 z-10 -mx-5 mt-4 flex flex-wrap gap-1.5 border-b border-border bg-background/95 px-5 py-3 backdrop-blur"
           >
             {tabs.map(([id, label]) => (
-              <button
+              <Link
                 key={id}
-                type="button"
+                to="/settings"
+                hash={id}
+                replace
                 data-testid={`settings-tab-${id}`}
                 aria-current={current === id ? "page" : undefined}
-                onClick={() => {
-                  setTab(id);
-                  // Se reemplaza y no se apila: volver atrás sale de
-                  // Configuración, no recorre las cuatro pestañas.
-                  window.history.replaceState(null, "", `#${id}`);
-                  window.scrollTo({ top: 0 });
-                }}
                 className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-xs transition-colors sm:px-4 ${
                   current === id
                     ? "border-primary bg-primary/10 font-medium text-primary-ink"
@@ -433,7 +419,7 @@ function SettingsPage() {
                 }`}
               >
                 {label}
-              </button>
+              </Link>
             ))}
           </nav>
         )}

@@ -173,7 +173,11 @@ function PlanLine() {
   return (
     <p className="mt-3 text-sm text-muted-foreground">
       {text} ·{" "}
-      <Link to="/settings" hash="suscripcion" className="underline underline-offset-2 hover:text-foreground">
+      <Link
+        to="/settings"
+        hash="suscripcion"
+        className="underline underline-offset-2 hover:text-foreground"
+      >
         {t("planLineLink")}
       </Link>
     </p>

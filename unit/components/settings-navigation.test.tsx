@@ -44,10 +44,14 @@ afterEach(() => {
 async function openSettings(path = "/settings") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const root = createRootRoute({ component: Outlet });
+  // `exactOptionalPropertyTypes`: the route's component is optional in its
+  // type, so it is checked here rather than passed on as possibly undefined.
+  const SettingsPage = SettingsRoute.options.component;
+  if (!SettingsPage) throw new Error("the /settings route has no component");
   const settings = createRoute({
     getParentRoute: () => root,
     path: "/settings",
-    component: SettingsRoute.options.component,
+    component: SettingsPage,
   });
   const router = createRouter({
     routeTree: root.addChildren([settings]),
@@ -56,7 +60,9 @@ async function openSettings(path = "/settings") {
   await router.load();
   render(
     <QueryClientProvider client={client}>
-      <I18nProvider><RouterProvider router={router} /></I18nProvider>
+      <I18nProvider>
+        <RouterProvider router={router} />
+      </I18nProvider>
     </QueryClientProvider>,
   );
   return router;
